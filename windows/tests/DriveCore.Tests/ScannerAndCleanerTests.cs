@@ -192,3 +192,48 @@ public class RecycleBinInfoTests
         Assert.Equal(info, RecycleBinInfo.InfoPathFor($"bin{sep}$RAB12CD.exe"));
     }
 }
+
+/// <summary>Moves a file through Windows' real Recycle Bin and back. Passes trivially away from
+/// Windows, where there is no Recycle Bin.</summary>
+public class WindowsRecycleBinTests
+{
+    [Fact]
+    public void FileGoesToTheRecycleBinAndComesBack()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var folder = new TempFolder();
+        var file = folder.Write(@"junk\old.log", 5000);
+        var bin = new WindowsRecycleBin();
+
+        var result = bin.Recycle(file);
+
+        var recycled = Assert.IsType<RecycleResult.Recycled>(result);
+        Assert.False(File.Exists(file));
+        Assert.True(File.Exists(recycled.TrashedPath));
+        var info = RecycleBinInfo.Read(RecycleBinInfo.InfoPathFor(recycled.TrashedPath));
+        Assert.NotNull(info);
+
+        var record = new TrashRecord(info!.OriginalPath, recycled.TrashedPath, 5000, DateTime.UtcNow);
+        Assert.True(bin.Restore(record));
+        Assert.True(File.Exists(record.OriginalPath));
+        Assert.False(File.Exists(RecycleBinInfo.InfoPathFor(recycled.TrashedPath)));
+    }
+
+    [Fact]
+    public void FolderGoesToTheRecycleBinAndComesBack()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var folder = new TempFolder();
+        folder.Write(@"cache\a.bin", 100);
+        folder.Write(@"cache\sub\b.bin", 100);
+        var cache = System.IO.Path.Combine(folder.Path, "cache");
+        var cleaner = new Cleaner(new WindowsRecycleBin(), new PathContext(@"C:\Users\Nobody"), System.IO.Path.Combine(folder.Path, "log.json"));
+
+        var outcome = cleaner.MoveToRecycleBin(new[] { (cache, 200L) });
+
+        var record = Assert.Single(outcome.Moved);
+        Assert.False(Directory.Exists(cache));
+        Assert.Single(cleaner.PutBack(new[] { record }));
+        Assert.True(File.Exists(System.IO.Path.Combine(cache, "sub", "b.bin")));
+    }
+}

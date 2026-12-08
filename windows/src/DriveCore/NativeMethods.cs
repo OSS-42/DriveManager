@@ -82,6 +82,18 @@ internal static class NativeMethods
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool CloseHandle(IntPtr handle);
 
+    /// <summary>The path with short 8.3 names, such as <c>RUNNER~1</c>, spelled out in full.</summary>
+    public static string LongPath(string path)
+    {
+        if (!OperatingSystem.IsWindows()) return path;
+        var buffer = new char[32_768];
+        var length = GetLongPathNameW(path, buffer, (uint)buffer.Length);
+        return length > 0 && length < buffer.Length ? new string(buffer, 0, (int)length) : path;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern uint GetLongPathNameW(string shortPath, [Out] char[] longPath, uint length);
+
     // Moving to the Recycle Bin.
 
     private const uint FO_DELETE = 3;

@@ -193,6 +193,8 @@ public sealed class WindowsRecycleBin : IRecycleBin
     public RecycleResult Recycle(string path)
     {
         if (!OperatingSystem.IsWindows()) return new RecycleResult.Failed("Only works on Windows");
+        // The Recycle Bin records the full long path; match it against the same spelling.
+        path = NativeMethods.LongPath(path);
         var folder = FolderFor(path);
         var before = InfoFiles(folder).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var (code, aborted) = NativeMethods.Recycle(path);
