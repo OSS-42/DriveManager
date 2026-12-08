@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>drive-scan</AssemblyName>
+    <RootNamespace>DriveManager.Scan</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DriveCore\DriveCore.csproj" />
+  </ItemGroup>
+</Project>
