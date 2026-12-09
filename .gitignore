@@ -16,3 +16,11 @@ Package.resolved
 # Local scan output and caches
 *.scan.json
 *.sqlite
+
+# Windows (.NET)
+windows/**/bin/
+windows/**/obj/
+windows/dist/
+*.user
+.vs/
+windows/smoke/

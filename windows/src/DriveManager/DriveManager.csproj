@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>DriveManager</RootNamespace>
+    <AssemblyName>DriveManager</AssemblyName>
+    <ApplicationIcon>AppIcon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- The Windows 11 look (ThemeMode) is still marked experimental in WPF. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <AssemblyTitle>DriveManager</AssemblyTitle>
+    <Description>See what takes space on your drive and clear it safely.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DriveCore\DriveCore.csproj" />
+    <Resource Include="AppIcon.ico" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,52 @@
+name: Windows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet build DriveManager.sln -c Release
+
+      - name: Test
+        run: dotnet test DriveManager.sln -c Release --no-build
+
+      - name: Package the app
+        shell: pwsh
+        run: ./scripts/make-app.ps1 -Zip
+
+      - name: Start the app and go through every screen
+        shell: pwsh
+        run: |
+          $folder = Join-Path $PWD "smoke"
+          $app = Start-Process dist\DriveManager\DriveManager.exe -ArgumentList "--smoke-test", "`"$folder`"" -PassThru
+          if (-not $app.WaitForExit(600000)) { $app.Kill(); throw "The app did not finish in 10 minutes" }
+          Get-Content (Join-Path $folder "smoke-test.log")
+          if ($app.ExitCode -ne 0) { throw "The smoke test failed with exit code $($app.ExitCode)" }
+          dist\DriveManager\drive-scan.exe $env:USERPROFILE --depth 1 --top 5
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DriveManager-windows-screenshots
+          path: windows/smoke/
+
+      - name: Keep the zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: DriveManager-windows
+          path: windows/dist/DriveManager-*.zip

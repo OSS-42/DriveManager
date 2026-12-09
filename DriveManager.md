@@ -9,6 +9,13 @@ Native macOS app that replaces DaisyDisk for personal use: shows what uses disk 
 - Design follows "prototype D": folder tree and sunburst kept in sync, a suggestions panel (Safe / Review / Careful), a Selected tray, then Move to Trash with undo.
 - The app opens on a health score (0-100 plus one sentence). Suggestions are 30% of the score and each one shows the points it adds. Other parts: free space 40%, trend 15%, housekeeping 15%. Weights live in a settings file.
 
+## Windows version
+
+- Lives in `windows/`: C# on .NET 10 (LTS), WPF with the Windows 11 theme (light and dark). `DriveCore` (scanner, rules, Recycle Bin, health score, no UI) is tested on any OS; the app and `drive-scan` CLI build anywhere but run only on Windows. See `windows/README.md`.
+- Same design, score weights, rule format and safety rules as the Mac app, adapted: the Recycle Bin replaces the Trash (undo finds the item through its `$I` file), the Windows folder and Program Files are protected instead of /System, OneDrive cloud-only files are skipped like iCloud placeholders, "Check Windows files" replaces "Check macOS files", and Windows.old, WinSxS, hibernation, Delivery Optimization and restore points get a command to copy, like snapshots and simulators on the Mac.
+- Starts without administrator rights and offers "Restart as administrator", the Windows counterpart of Full Disk Access.
+- Packaged by `windows/scripts/make-app.ps1` (`-Install`, `-Zip`) as a self-contained, unsigned exe. CI: `.github/workflows/windows.yml`, including a `--smoke-test` run that saves screenshots of each screen.
+
 ## Plan
 
 Milestones, each ending in something runnable:

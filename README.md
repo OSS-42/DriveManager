@@ -2,6 +2,8 @@
 
 A macOS tool to see what is using your disk space and clean up junk files safely. Built as a personal replacement for DaisyDisk.
 
+There is also a Windows version with the same screens, in the [`windows`](windows/README.md) folder.
+
 What it will do:
 
 - Scan a disk or folder and show it as a folder tree next to a sunburst chart, kept in sync.
